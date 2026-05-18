@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Checkout | QuickBites</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+
+<style>
+/* ===== CSS VARIABLES & RESET ===== */
+:root {
+  --orange: #FC8019;
+  --orange-dark: #e06c0e;
+  --orange-light: #fff4ec;
+  --green: #3d9b6e;
+  --dark: #1a1a1a;
+  --dark2: #282c3f;
+  --gray: #7e808c;
+  --gray-light: #f2f2f7;
+  --border: #e8e8e8;
+  --radius: 16px;
+  --radius-sm: 10px;
+  --shadow: 0 4px 20px rgba(0,0,0,0.06);
+}
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+body { font-family: 'DM Sans', sans-serif; background: #f8f9fb; color: var(--dark); line-height: 1.6; }
+h1, h2, h3 { font-family: 'Nunito', sans-serif; }
+a { text-decoration: none; color: inherit; }
+button { font-family: inherit; cursor: pointer; border: none; outline: none; }
+
+/* ===== NAVBAR ===== */
+header { background: #fff; height: 68px; border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 100; }
+.nav-inner { max-width: 1200px; margin: 0 auto; padding: 0 24px; height: 100%; display: flex; align-items: center; justify-content: space-between; }
+.nav-logo { font-family: 'Nunito', sans-serif; font-size: 22px; font-weight: 900; }
+.nav-logo span { color: var(--orange); }
+.back-btn { font-size: 14px; font-weight: 700; color: var(--gray); display: flex; align-items: center; gap: 6px; transition: 0.2s; }
+.back-btn:hover { color: var(--orange); }
+
+/* ===== LAYOUT (Flexbox) ===== */
+.container { max-width: 1200px; margin: 32px auto 60px; padding: 0 24px; }
+.page-title { font-size: 28px; font-weight: 900; color: var(--dark2); margin-bottom: 24px; }
+
+.checkout-wrapper {
+  display: flex;
+  gap: 32px;
+  align-items: flex-start;
+  flex-wrap: wrap;
+}
+.checkout-left {
+  flex: 1;
+  min-width: 320px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+.checkout-right {
+  width: 400px;
+  flex-shrink: 0;
+}
+
+/* ===== CARDS ===== */
+.card { background: #fff; border-radius: var(--radius); padding: 24px; box-shadow: var(--shadow); border: 1px solid var(--border); }
+.card-header { font-size: 18px; font-weight: 800; margin-bottom: 16px; display: flex; align-items: center; gap: 8px; }
+
+/* ===== MAP & ADDRESS ===== */
+#map { height: 250px; width: 100%; border-radius: var(--radius-sm); border: 1.5px solid var(--border); margin-bottom: 16px; z-index: 1; }
+.input-group { margin-bottom: 16px; display: flex; flex-direction: column; gap: 6px; }
+.input-group label { font-size: 13px; font-weight: 700; color: var(--gray); }
+.input-group input, .input-group textarea {
+  width: 100%; padding: 12px 16px; border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+  font-family: 'DM Sans', sans-serif; font-size: 14px; outline: none; transition: 0.2s;
+}
+.input-group input:focus, .input-group textarea:focus { border-color: var(--orange); }
+.detect-loc-btn {
+  background: var(--orange-light); color: var(--orange); border: 1.5px dashed var(--orange);
+  padding: 10px; border-radius: var(--radius-sm); font-weight: 700; font-size: 13px; width: 100%; margin-bottom: 16px;
+}
+
+/* ===== PAYMENT ===== */
+.payment-methods { display: flex; flex-direction: column; gap: 12px; }
+.pay-method {
+  display: flex; align-items: center; gap: 12px; padding: 16px;
+  border: 1.5px solid var(--border); border-radius: var(--radius-sm); cursor: pointer; transition: 0.2s;
+}
+.pay-method:hover { background: var(--gray-light); }
+.pay-method input[type="radio"] { accent-color: var(--orange); width: 18px; height: 18px; }
+.pay-method label { font-weight: 700; cursor: pointer; flex: 1; }
+
+/* ===== ORDER SUMMARY ===== */
+.summary-items { display: flex; flex-direction: column; gap: 16px; margin-bottom: 20px; max-height: 350px; overflow-y: auto; }
+.s-item { display: flex; justify-content: space-between; align-items: center; padding-bottom: 16px; border-bottom: 1px solid var(--gray-light); }
+.s-item-info { display: flex; align-items: center; gap: 12px; }
+.s-item-img { width: 48px; height: 48px; border-radius: 8px; object-fit: cover; }
+.s-item-name { font-size: 14px; font-weight: 700; }
+.s-item-qty { font-size: 12px; color: var(--gray); }
+.s-item-price { font-weight: 800; font-size: 14px; }
+
+.bill-row { display: flex; justify-content: space-between; font-size: 14px; color: var(--gray); margin-bottom: 10px; }
+.bill-row.grand { font-size: 18px; font-weight: 900; color: var(--dark); border-top: 1px dashed var(--border); padding-top: 14px; margin-top: 4px; }
+
+.place-order-btn {
+  width: 100%; background: var(--green); color: #fff; padding: 16px;
+  border-radius: var(--radius-sm); font-size: 16px; font-weight: 800;
+  margin-top: 20px; transition: 0.2s; box-shadow: 0 4px 15px rgba(61, 155, 110, 0.3);
+}
+.place-order-btn:hover { background: #2d8a4e; transform: translateY(-2px); }
+
+/* ===== TOAST ===== */
+#toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px);
+  background: var(--dark2); color: #fff; padding: 12px 24px; border-radius: 100px;
+  font-weight: 700; opacity: 0; transition: all 0.4s ease; z-index: 1000;
+}
+#toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+
+/* ===== RESPONSIVE ===== */
+@media(max-width: 860px) {
+  .checkout-right { width: 100%; }
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="nav-inner">
+    <div class="nav-logo">Quick<span>Bites</span></div>
+    <a href="index.html" class="back-btn">← Back to Menu</a>
+  </div>
+</header>
+
+<div class="container">
+  <h1 class="page-title">Secure Checkout</h1>
+  
+  <div class="checkout-wrapper">
+    <div class="checkout-left">
+      
+      <div class="card">
+        <div class="card-header">📍 Delivery Address</div>
+        <button class="detect-loc-btn" onclick="detectLocation()">📡 Use Current GPS Location</button>
+        <div id="map"></div>
+        
+        <div style="display:flex; gap:16px;">
+          <div class="input-group" style="flex:1">
+            <label>House / Flat No.</label>
+            <input type="text" id="flatNo" placeholder="e.g. Flat 4B" required>
+          </div>
+          <div class="input-group" style="flex:1">
+            <label>Landmark</label>
+            <input type="text" id="landmark" placeholder="e.g. Near City Mall">
+          </div>
+        </div>
+        <div class="input-group">
+          <label>Complete Address</label>
+          <textarea id="fullAddress" rows="2" placeholder="Fetching from map..." required></textarea>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header">💳 Payment Method</div>
+        <div class="payment-methods">
+          <label class="pay-method">
+            <input type="radio" name="payment" value="upi" checked>
+            <span>UPI (Google Pay, PhonePe, Paytm)</span>
+          </label>
+          <label class="pay-method">
+            <input type="radio" name="payment" value="card">
+            <span>Credit / Debit Card</span>
+          </label>
+          <label class="pay-method">
+            <input type="radio" name="payment" value="cod">
+            <span>Cash on Delivery (COD)</span>
+          </label>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="checkout-right">
+      <div class="card">
+        <div class="card-header">🛒 Order Summary</div>
+        
+        <div class="summary-items" id="summaryItems">
+          </div>
+
+        <div class="bill-row"><span>Item Total</span><span id="billSubtotal">₹0</span></div>
+        <div class="bill-row"><span>Delivery Fee</span><span>₹40</span></div>
+        <div class="bill-row"><span>Taxes (5%)</span><span id="billTax">₹0</span></div>
+        <div class="bill-row grand"><span>To Pay</span><span id="billGrand">₹0</span></div>
+
+        <button class="place-order-btn" onclick="placeOrder()">Place Order • <span id="btnTotal">₹0</span></button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+
+<script>
+// ─── CART LOGIC ─────────────────────────────────────────────────────────────
+let cart = JSON.parse(localStorage.getItem('qb_cart') || '[]');
+
+document.addEventListener('DOMContentLoaded', () => {
+  if (cart.length === 0) {
+    alert("Your cart is empty! Redirecting to home.");
+    window.location.href = 'index.html';
+    return;
+  }
+  renderOrderSummary();
+  initMap();
+});
+
+function renderOrderSummary() {
+  const container = document.getElementById('summaryItems');
+  container.innerHTML = cart.map(item => `
+    <div class="s-item">
+      <div class="s-item-info">
+        <img src="${item.image}" class="s-item-img" alt="${item.name}">
+        <div>
+          <div class="s-item-name">${item.name}</div>
+          <div class="s-item-qty">Qty: ${item.qty}</div>
+        </div>
+      </div>
+      <div class="s-item-price">₹${parseInt(item.price.replace(/\D/g,'')) * item.qty}</div>
+    </div>
+  `).join('');
+
+  const subtotal = cart.reduce((s,i) => s + parseInt(i.price.replace(/\D/g,'')) * i.qty, 0);
+  const tax = Math.round(subtotal * 0.05);
+  const grand = subtotal + 40 + tax;
+
+  document.getElementById('billSubtotal').textContent = `₹${subtotal}`;
+  document.getElementById('billTax').textContent = `₹${tax}`;
+  document.getElementById('billGrand').textContent = `₹${grand}`;
+  document.getElementById('btnTotal').textContent = `₹${grand}`;
+}
+
+// ─── MAP LOGIC (Leaflet + OpenStreetMap) ────────────────────────────────────
+let map, marker;
+const defaultLat = 30.900965;
+const defaultLng = 75.857275;
+
+function initMap() {
+  // Initialize map
+  map = L.map('map').setView([defaultLat, defaultLng], 14);
+  
+  // Add OpenStreetMap tiles
+  L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '© OpenStreetMap contributors'
+  }).addTo(map);
+
+  // Add draggable marker
+  marker = L.marker([defaultLat, defaultLng], {draggable: true}).addTo(map);
+  
+  // Reverse geocode on initial load
+  fetchAddress(defaultLat, defaultLng);
+
+  // Listen to drag event
+  marker.on('dragend', function(e) {
+    const position = marker.getLatLng();
+    map.panTo(position);
+    fetchAddress(position.lat, position.lng);
+  });
+}
+
+// Reverse Geocoding using Nominatim (Free OpenStreetMap API)
+async function fetchAddress(lat, lng) {
+  const addressField = document.getElementById('fullAddress');
+  addressField.value = "Fetching address...";
+  try {
+    const response = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${lat}&lon=${lng}`);
+    const data = await response.json();
+    if(data && data.display_name) {
+      addressField.value = data.display_name;
+    } else {
+      addressField.value = "Coordinates: " + lat.toFixed(4) + ", " + lng.toFixed(4);
+    }
+  } catch (err) {
+    addressField.value = "Could not fetch address details. Please type manually.";
+  }
+}
+
+function detectLocation() {
+  if (!navigator.geolocation) {
+    showToast("Geolocation is not supported by your browser");
+    return;
+  }
+  showToast("Detecting location...");
+  navigator.geolocation.getCurrentPosition(position => {
+    const lat = position.coords.latitude;
+    const lng = position.coords.longitude;
+    map.setView([lat, lng], 16);
+    marker.setLatLng([lat, lng]);
+    fetchAddress(lat, lng);
+  }, () => {
+    showToast("Location access denied. Please drag the pin.");
+  });
+}
+
+// ─── CHECKOUT LOGIC ─────────────────────────────────────────────────────────
+function placeOrder() {
+  const flat = document.getElementById('flatNo').value;
+  const address = document.getElementById('fullAddress').value;
+
+  if(!flat || !address) {
+    showToast("⚠️ Please complete your delivery address");
+    return;
+  }
+
+  // Simulate order processing
+  const btn = document.querySelector('.place-order-btn');
+  btn.textContent = "Processing...";
+  btn.style.pointerEvents = "none";
+
+  setTimeout(() => {
+    localStorage.removeItem('qb_cart'); // Clear cart
+    showToast("🎉 Order Placed Successfully!");
+    
+    setTimeout(() => {
+      window.location.href = 'index.html';
+    }, 2000);
+  }, 1500);
+}
+
+function showToast(msg) {
+  const toast = document.getElementById('toast');
+  toast.textContent = msg;
+  toast.classList.add('show');
+  setTimeout(() => toast.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>

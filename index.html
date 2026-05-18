@@ -1,0 +1,1421 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>QuickBites – Fast Food Delivered</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ===== CSS VARIABLES ===== */
+:root {
+  --orange: #FC8019;
+  --orange-dark: #e06c0e;
+  --orange-light: #fff4ec;
+  --green: #3d9b6e;
+  --green-light: #edfaf3;
+  --dark: #1a1a1a;
+  --dark2: #282c3f;
+  --gray: #7e808c;
+  --gray-light: #f2f2f7;
+  --border: #e8e8e8;
+  --white: #ffffff;
+  --card-shadow: 0 4px 20px rgba(0,0,0,0.08);
+  --card-shadow-hover: 0 12px 40px rgba(0,0,0,0.16);
+  --radius: 18px;
+  --radius-sm: 10px;
+  --transition: all 0.25s cubic-bezier(0.4,0,0.2,1);
+}
+
+/* ===== RESET ===== */
+*, *::before, *::after { margin:0; padding:0; box-sizing:border-box; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: #f8f9fb;
+  color: var(--dark);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+img { display:block; max-width:100%; }
+a { text-decoration:none; color:inherit; }
+button { font-family: inherit; cursor:pointer; border:none; outline:none; }
+ul { list-style:none; }
+
+/* ===== TYPOGRAPHY ===== */
+h1,h2,h3,h4,h5 { font-family: 'Nunito', sans-serif; line-height:1.25; }
+
+/* ===== UTILITY ===== */
+.container { max-width:1200px; margin:0 auto; padding:0 24px; }
+.section-label {
+  display:inline-flex; align-items:center; gap:8px;
+  font-size:12px; font-weight:700; letter-spacing:1.5px; text-transform:uppercase;
+  color:var(--orange); margin-bottom:10px;
+}
+.section-title {
+  font-size:clamp(1.5rem,3vw,2rem); font-weight:900; color:var(--dark2);
+  margin-bottom:6px;
+}
+.section-sub { font-size:14px; color:var(--gray); margin-bottom:28px; }
+
+/* ===== VEG INDICATOR ===== */
+.veg-dot {
+  display:inline-flex; align-items:center; justify-content:center;
+  width:16px; height:16px; border:1.5px solid;
+  border-radius:3px; flex-shrink:0;
+}
+.veg-dot.veg { border-color:var(--green); }
+.veg-dot.veg::after { content:''; width:8px; height:8px; background:var(--green); border-radius:50%; display:block; }
+.veg-dot.nonveg { border-color:#c0392b; }
+.veg-dot.nonveg::after { content:''; width:0; height:0; border-left:5px solid transparent; border-right:5px solid transparent; border-bottom:8px solid #c0392b; display:block; margin-top:1px; }
+
+/* ===== NAVBAR ===== */
+#navbar {
+  position:sticky; top:0; z-index:1000;
+  background:var(--white);
+  box-shadow:0 2px 12px rgba(0,0,0,0.08);
+  transition: var(--transition);
+}
+.nav-inner {
+  display:flex; align-items:center; gap:16px;
+  padding:0 24px; height:68px; max-width:1440px; margin:0 auto;
+}
+.nav-logo {
+  font-family:'Nunito',sans-serif; font-size:22px; font-weight:900;
+  white-space:nowrap; flex-shrink:0;
+}
+.nav-logo span { color:var(--orange); }
+
+/* Location */
+.nav-location {
+  display:flex; align-items:center; gap:8px;
+  padding:8px 14px; border:1.5px solid var(--border);
+  border-radius:var(--radius-sm); cursor:pointer;
+  transition:var(--transition); flex-shrink:0; min-width:0;
+  max-width:220px;
+}
+.nav-location:hover { border-color:var(--orange); background:var(--orange-light); }
+.nav-location .loc-icon { font-size:18px; flex-shrink:0; color:var(--orange); }
+.nav-location .loc-text { overflow:hidden; }
+.nav-location .loc-label { font-size:10px; font-weight:700; text-transform:uppercase; letter-spacing:0.8px; color:var(--gray); }
+.nav-location .loc-area { font-size:13px; font-weight:700; color:var(--dark); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+.nav-location .loc-caret { font-size:10px; color:var(--orange); flex-shrink:0; }
+
+/* Search */
+.nav-search {
+  flex:1; min-width:0;
+  display:flex; align-items:center; gap:10px;
+  background:var(--gray-light); border:1.5px solid transparent;
+  border-radius:var(--radius-sm); padding:0 16px; height:44px;
+  transition:var(--transition);
+}
+.nav-search:focus-within { background:#fff; border-color:var(--orange); box-shadow:0 0 0 3px rgba(252,128,25,0.12); }
+.nav-search .search-icon { color:var(--gray); font-size:17px; flex-shrink:0; }
+.nav-search input {
+  flex:1; border:none; background:transparent; font-size:14px;
+  font-family:'DM Sans',sans-serif; color:var(--dark); outline:none;
+}
+.nav-search input::placeholder { color:var(--gray); }
+
+/* Veg toggle */
+.veg-toggle-wrap {
+  display:flex; align-items:center; gap:8px; flex-shrink:0;
+  padding:8px 14px; border:1.5px solid var(--border);
+  border-radius:var(--radius-sm); cursor:pointer; transition:var(--transition);
+  white-space:nowrap;
+}
+.veg-toggle-wrap.active { border-color:var(--green); background:var(--green-light); }
+.veg-toggle-label { font-size:13px; font-weight:700; color:var(--gray); }
+.veg-toggle-wrap.active .veg-toggle-label { color:var(--green); }
+.toggle-pill {
+  width:38px; height:22px; background:#ddd;
+  border-radius:100px; position:relative; transition:background 0.3s;
+  flex-shrink:0;
+}
+.toggle-pill::after {
+  content:''; position:absolute; top:3px; left:3px;
+  width:16px; height:16px; background:#fff; border-radius:50%;
+  box-shadow:0 1px 4px rgba(0,0,0,0.2); transition:left 0.3s;
+}
+.veg-toggle-wrap.active .toggle-pill { background:var(--green); }
+.veg-toggle-wrap.active .toggle-pill::after { left:19px; }
+
+/* Cart */
+.cart-btn {
+  display:flex; align-items:center; gap:8px;
+  background:var(--orange); color:#fff;
+  padding:10px 18px; border-radius:var(--radius-sm);
+  font-weight:700; font-size:14px; transition:var(--transition);
+  white-space:nowrap; flex-shrink:0; position:relative;
+}
+.cart-btn:hover { background:var(--orange-dark); transform:translateY(-1px); }
+.cart-badge {
+  background:#fff; color:var(--orange);
+  font-size:11px; font-weight:900;
+  width:20px; height:20px; border-radius:50%;
+  display:inline-flex; align-items:center; justify-content:center;
+}
+
+/* ===== HERO ===== */
+.hero {
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+  padding:60px 24px 80px;
+  position:relative; overflow:hidden;
+}
+.hero::before {
+  content:'';
+  position:absolute; inset:0;
+  background: radial-gradient(ellipse at 70% 50%, rgba(252,128,25,0.2) 0%, transparent 60%),
+              radial-gradient(ellipse at 20% 80%, rgba(61,155,110,0.15) 0%, transparent 50%);
+}
+.hero-inner {
+  max-width:1200px; margin:0 auto;
+  display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:center;
+  position:relative; z-index:1;
+}
+.hero-content { color:#fff; }
+.hero-badge {
+  display:inline-flex; align-items:center; gap:6px;
+  background:rgba(252,128,25,0.18); border:1px solid rgba(252,128,25,0.35);
+  color:var(--orange); font-size:12px; font-weight:700;
+  padding:6px 14px; border-radius:100px; margin-bottom:20px;
+  animation:fadeSlideUp 0.6s ease both;
+}
+.hero-title {
+  font-size:clamp(2rem,4.5vw,3.2rem); font-weight:900; line-height:1.15;
+  color:#fff; margin-bottom:16px;
+  animation:fadeSlideUp 0.6s ease 0.1s both;
+}
+.hero-title em { font-style:normal; color:var(--orange); }
+.hero-sub {
+  font-size:16px; color:rgba(255,255,255,0.7); margin-bottom:32px;
+  animation:fadeSlideUp 0.6s ease 0.2s both;
+}
+.hero-actions {
+  display:flex; align-items:center; gap:14px; flex-wrap:wrap;
+  animation:fadeSlideUp 0.6s ease 0.3s both;
+}
+.btn-primary {
+  background:var(--orange); color:#fff;
+  padding:14px 28px; border-radius:var(--radius-sm);
+  font-weight:700; font-size:15px; transition:var(--transition);
+  display:inline-flex; align-items:center; gap:8px;
+}
+.btn-primary:hover { background:var(--orange-dark); transform:translateY(-2px); box-shadow:0 8px 20px rgba(252,128,25,0.4); }
+.btn-ghost {
+  background:rgba(255,255,255,0.1); color:#fff; border:1.5px solid rgba(255,255,255,0.25);
+  padding:13px 24px; border-radius:var(--radius-sm);
+  font-weight:600; font-size:14px; transition:var(--transition);
+}
+.btn-ghost:hover { background:rgba(255,255,255,0.18); }
+.hero-stats {
+  display:flex; gap:28px; margin-top:36px;
+  animation:fadeSlideUp 0.6s ease 0.4s both;
+}
+.hero-stat { text-align:center; }
+.hero-stat strong { display:block; font-size:22px; font-weight:900; color:#fff; }
+.hero-stat span { font-size:12px; color:rgba(255,255,255,0.55); font-weight:500; }
+.hero-visual {
+  display:grid; grid-template-columns:1fr 1fr; gap:12px;
+  animation:fadeSlideUp 0.7s ease 0.2s both;
+}
+.hero-img-card {
+  border-radius:16px; overflow:hidden; position:relative;
+  aspect-ratio:1; box-shadow:0 8px 30px rgba(0,0,0,0.35);
+  transition:var(--transition);
+}
+.hero-img-card:hover { transform:translateY(-4px) rotate(1deg); }
+.hero-img-card:first-child { grid-row:span 2; border-radius:20px; }
+.hero-img-card img { width:100%; height:100%; object-fit:cover; }
+.hero-img-label {
+  position:absolute; bottom:0; left:0; right:0;
+  background:linear-gradient(transparent,rgba(0,0,0,0.7));
+  color:#fff; font-size:12px; font-weight:700; padding:12px 10px 8px;
+}
+
+/* ===== OFFER STRIP ===== */
+.offer-strip {
+  background:linear-gradient(90deg, var(--orange) 0%, #ff9a3c 100%);
+  padding:14px 24px; overflow:hidden;
+}
+.offer-scroll {
+  display:flex; gap:40px; animation:scrollOffer 20s linear infinite;
+  white-space:nowrap;
+}
+.offer-item {
+  display:inline-flex; align-items:center; gap:8px;
+  font-size:13px; font-weight:700; color:#fff;
+}
+@keyframes scrollOffer {
+  0%{transform:translateX(0)} 100%{transform:translateX(-50%)}
+}
+
+/* ===== CATEGORIES ===== */
+.categories-section { padding:48px 0 32px; }
+.categories-grid {
+  display:grid;
+  grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+  gap:14px;
+}
+.cat-card {
+  background:#fff; border-radius:var(--radius);
+  padding:20px 12px; text-align:center;
+  border:1.5px solid var(--border); cursor:pointer;
+  transition:var(--transition); display:flex; flex-direction:column; align-items:center; gap:10px;
+}
+.cat-card:hover, .cat-card.active {
+  border-color:var(--orange); background:var(--orange-light);
+  transform:translateY(-3px); box-shadow:0 8px 20px rgba(252,128,25,0.15);
+}
+.cat-icon { font-size:34px; line-height:1; }
+.cat-name { font-size:12px; font-weight:700; color:var(--dark); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; width:100%; }
+.cat-card:hover .cat-name, .cat-card.active .cat-name { color:var(--orange); }
+
+/* ===== RESTAURANTS ===== */
+.restaurants-section { padding:8px 0 48px; }
+.section-header {
+  display:flex; align-items:flex-end; justify-content:space-between;
+  margin-bottom:24px; gap:16px; flex-wrap:wrap;
+}
+.see-all {
+  font-size:13px; font-weight:700; color:var(--orange);
+  display:flex; align-items:center; gap:4px; transition:var(--transition);
+  flex-shrink:0;
+}
+.see-all:hover { gap:8px; }
+.filter-row {
+  display:flex; gap:8px; flex-wrap:wrap; margin-bottom:20px;
+}
+.filter-chip {
+  padding:7px 16px; border-radius:100px; border:1.5px solid var(--border);
+  background:#fff; font-size:13px; font-weight:600; color:var(--gray);
+  cursor:pointer; transition:var(--transition);
+}
+.filter-chip:hover { border-color:var(--orange); color:var(--orange); background:var(--orange-light); }
+.filter-chip.active { background:var(--dark2); color:#fff; border-color:var(--dark2); }
+
+.restaurant-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(280px, 1fr));
+  gap:22px;
+}
+.r-card {
+  background:#fff; border-radius:var(--radius); overflow:hidden;
+  border:1px solid var(--border); cursor:pointer;
+  transition:var(--transition); box-shadow:var(--card-shadow);
+}
+.r-card:hover { transform:translateY(-5px); box-shadow:var(--card-shadow-hover); }
+.r-card.nonveg-item.veg-mode { display:none; }
+
+.r-card-img {
+  position:relative; overflow:hidden; height:170px;
+}
+.r-card-img img { width:100%; height:100%; object-fit:cover; transition:transform 0.4s ease; }
+.r-card:hover .r-card-img img { transform:scale(1.06); }
+.r-card-offer {
+  position:absolute; bottom:0; left:0; right:0;
+  background:linear-gradient(transparent,rgba(0,0,0,0.72));
+  padding:20px 14px 10px;
+  color:#fff; font-size:12px; font-weight:700; letter-spacing:0.3px;
+}
+.r-card-rating {
+  position:absolute; top:10px; right:10px;
+  background:rgba(0,0,0,0.65); color:#fff;
+  font-size:12px; font-weight:700; padding:4px 9px; border-radius:8px;
+  display:flex; align-items:center; gap:4px;
+}
+.r-card-rating.high { background:#2d8a4e; }
+.pure-veg-badge {
+  position:absolute; top:10px; left:10px;
+  background:var(--green); color:#fff;
+  font-size:10px; font-weight:800; padding:3px 9px; border-radius:20px;
+  letter-spacing:0.5px;
+}
+.r-card-body { padding:14px 16px; }
+.r-card-title { font-size:15px; font-weight:800; color:var(--dark2); margin-bottom:3px; }
+.r-card-cuisine { font-size:12px; color:var(--gray); margin-bottom:10px; }
+.r-card-meta {
+  display:flex; align-items:center; gap:10px;
+  border-top:1px dashed var(--border); padding-top:10px;
+  font-size:12px; color:var(--gray);
+}
+.r-card-meta span { display:flex; align-items:center; gap:4px; }
+.r-card-tags { display:flex; gap:6px; flex-wrap:wrap; margin-top:8px; }
+.r-tag {
+  font-size:10px; font-weight:700; padding:3px 8px;
+  border-radius:20px; background:#f0f0f5; color:var(--gray);
+}
+.r-tag.offer { background:var(--orange-light); color:var(--orange); }
+.r-tag.veg { background:var(--green-light); color:var(--green); }
+
+/* ===== TRENDING DISHES ===== */
+.trending-section { padding:8px 0 48px; background:#fff; margin:0; }
+.trending-section .container { padding-top:40px; padding-bottom:40px; }
+.dishes-carousel {
+  display:flex; gap:16px;
+  overflow-x:auto; padding:4px 2px 12px;
+  scroll-snap-type:x mandatory;
+  scrollbar-width:none; -ms-overflow-style:none;
+}
+.dishes-carousel::-webkit-scrollbar { display:none; }
+.dish-card {
+  flex-shrink:0; width:200px; background:var(--gray-light);
+  border-radius:var(--radius); overflow:hidden; cursor:pointer;
+  transition:var(--transition); scroll-snap-align:start;
+  border:1.5px solid var(--border);
+}
+.dish-card:hover { transform:translateY(-4px); box-shadow:var(--card-shadow-hover); background:#fff; }
+.dish-card.nonveg-item.veg-mode { display:none; }
+.dish-img { height:130px; overflow:hidden; }
+.dish-img img { width:100%; height:100%; object-fit:cover; transition:transform 0.35s; }
+.dish-card:hover .dish-img img { transform:scale(1.08); }
+.dish-body { padding:12px; }
+.dish-name { font-size:13px; font-weight:700; color:var(--dark); margin-bottom:2px; display:flex; align-items:center; gap:6px; }
+.dish-rest { font-size:11px; color:var(--gray); margin-bottom:8px; }
+.dish-bottom {
+  display:flex; align-items:center; justify-content:space-between;
+}
+.dish-price { font-size:14px; font-weight:800; color:var(--dark); }
+.add-dish-btn {
+  background:var(--orange); color:#fff;
+  font-size:11px; font-weight:700; padding:5px 10px;
+  border-radius:7px; transition:var(--transition);
+}
+.add-dish-btn:hover { background:var(--orange-dark); }
+
+/* ===== FOOD CARDS (Menu) ===== */
+.menu-section { padding:8px 0 48px; }
+.menu-grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fill, minmax(270px,1fr));
+  gap:20px;
+}
+.food-card {
+  background:#fff; border-radius:var(--radius); overflow:hidden;
+  border:1px solid var(--border); transition:var(--transition);
+  box-shadow:0 2px 10px rgba(0,0,0,0.05); display:flex; flex-direction:column;
+}
+.food-card:hover { transform:translateY(-4px); box-shadow:var(--card-shadow-hover); }
+.food-card.nonveg-item.veg-mode { display:none; }
+.food-card-img { position:relative; height:165px; overflow:hidden; }
+.food-card-img img { width:100%; height:100%; object-fit:cover; transition:transform 0.35s; }
+.food-card:hover .food-card-img img { transform:scale(1.07); }
+.food-card-rating-badge {
+  position:absolute; top:10px; left:10px;
+  background:rgba(0,0,0,0.6); color:#fff;
+  font-size:11px; font-weight:700; padding:3px 8px; border-radius:7px;
+  display:flex; align-items:center; gap:3px;
+}
+.food-card-body { padding:14px; flex:1; display:flex; flex-direction:column; }
+.food-card-top { display:flex; align-items:flex-start; justify-content:space-between; gap:8px; margin-bottom:4px; }
+.food-card-name { font-size:14px; font-weight:700; color:var(--dark); }
+.food-card-rest { font-size:12px; color:var(--gray); margin-bottom:10px; }
+.food-card-meta { display:flex; align-items:center; gap:10px; font-size:11px; color:var(--gray); margin-bottom:12px; }
+.food-card-bottom { display:flex; align-items:center; justify-content:space-between; margin-top:auto; }
+.food-price { font-size:16px; font-weight:900; color:var(--dark); }
+.qty-ctrl {
+  display:flex; align-items:center; gap:0;
+  border:1.5px solid var(--orange); border-radius:8px; overflow:hidden;
+}
+.qty-btn {
+  background:#fff; color:var(--orange);
+  width:32px; height:32px; display:flex; align-items:center; justify-content:center;
+  font-size:18px; font-weight:700; transition:background 0.15s;
+}
+.qty-btn:hover { background:var(--orange-light); }
+.qty-num {
+  background:var(--orange); color:#fff;
+  width:32px; height:32px; display:flex; align-items:center; justify-content:center;
+  font-size:13px; font-weight:800;
+}
+.add-btn-card {
+  background:var(--orange); color:#fff;
+  padding:8px 18px; border-radius:8px;
+  font-size:13px; font-weight:700; transition:var(--transition);
+}
+.add-btn-card:hover { background:var(--orange-dark); transform:scale(1.04); }
+
+/* ===== OFFERS ===== */
+.offers-section { padding:8px 0 48px; }
+.offers-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(280px,1fr)); gap:16px; }
+.offer-card {
+  border-radius:var(--radius); overflow:hidden; position:relative;
+  height:150px; cursor:pointer; transition:var(--transition);
+}
+.offer-card:hover { transform:translateY(-4px); box-shadow:var(--card-shadow-hover); }
+.offer-card img { width:100%; height:100%; object-fit:cover; }
+.offer-card-overlay {
+  position:absolute; inset:0;
+  display:flex; flex-direction:column; justify-content:center; padding:20px;
+}
+.offer-headline { font-size:22px; font-weight:900; font-family:'Nunito',sans-serif; color:#fff; text-shadow:0 2px 8px rgba(0,0,0,0.4); }
+.offer-sub { font-size:13px; color:rgba(255,255,255,0.85); margin-top:4px; font-weight:500; }
+.offer-code {
+  display:inline-block; margin-top:10px;
+  background:rgba(255,255,255,0.2); border:1.5px dashed rgba(255,255,255,0.6);
+  color:#fff; font-size:12px; font-weight:700;
+  padding:4px 12px; border-radius:6px; letter-spacing:1px;
+}
+
+/* ===== CART SIDEBAR ===== */
+.cart-overlay {
+  position:fixed; inset:0; background:rgba(0,0,0,0.55);
+  z-index:2000; opacity:0; pointer-events:none; transition:opacity 0.3s;
+}
+.cart-overlay.open { opacity:1; pointer-events:all; }
+.cart-panel {
+  position:fixed; top:0; right:-420px; width:min(420px,100vw);
+  height:100%; background:#fff; z-index:2001;
+  display:flex; flex-direction:column;
+  transition:right 0.35s cubic-bezier(0.4,0,0.2,1);
+  box-shadow:-8px 0 40px rgba(0,0,0,0.18);
+}
+.cart-panel.open { right:0; }
+.cart-header {
+  display:flex; align-items:center; justify-content:space-between;
+  padding:20px 24px; border-bottom:1px solid var(--border);
+}
+.cart-header h2 { font-size:20px; font-weight:900; }
+.cart-close {
+  width:36px; height:36px; border-radius:50%;
+  background:var(--gray-light); display:flex; align-items:center; justify-content:center;
+  font-size:18px; color:var(--gray); transition:var(--transition);
+}
+.cart-close:hover { background:var(--border); color:var(--dark); }
+.cart-body { flex:1; overflow-y:auto; padding:20px 24px; }
+.cart-empty {
+  display:flex; flex-direction:column; align-items:center; justify-content:center;
+  height:100%; text-align:center; gap:12px; color:var(--gray);
+}
+.cart-empty-icon { font-size:64px; }
+.cart-item {
+  display:flex; align-items:center; gap:14px;
+  padding:14px 0; border-bottom:1px solid var(--border);
+  animation:fadeIn 0.25s ease;
+}
+.cart-item-img { width:60px; height:60px; border-radius:10px; overflow:hidden; flex-shrink:0; }
+.cart-item-img img { width:100%; height:100%; object-fit:cover; }
+.cart-item-info { flex:1; min-width:0; }
+.cart-item-name { font-size:14px; font-weight:700; margin-bottom:2px; }
+.cart-item-rest { font-size:11px; color:var(--gray); }
+.cart-item-price { font-size:14px; font-weight:800; color:var(--orange); margin-top:4px; }
+.cart-item-qty { display:flex; align-items:center; gap:0; border:1.5px solid var(--orange); border-radius:7px; overflow:hidden; }
+.cart-qty-btn { background:#fff; color:var(--orange); width:28px; height:28px; font-size:16px; font-weight:700; display:flex; align-items:center; justify-content:center; }
+.cart-qty-btn:hover { background:var(--orange-light); }
+.cart-qty-num { background:var(--orange); color:#fff; width:28px; height:28px; font-size:12px; font-weight:800; display:flex; align-items:center; justify-content:center; }
+.cart-footer { padding:20px 24px; border-top:1px solid var(--border); }
+.cart-total-row { display:flex; justify-content:space-between; align-items:center; font-size:14px; color:var(--gray); margin-bottom:8px; }
+.cart-total-row.grand { font-size:17px; font-weight:900; color:var(--dark); border-top:1px dashed var(--border); padding-top:10px; margin-top:4px; }
+.checkout-btn {
+  width:100%; background:var(--orange); color:#fff;
+  padding:16px; border-radius:var(--radius-sm);
+  font-size:16px; font-weight:800; margin-top:16px;
+  transition:var(--transition); display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.checkout-btn:hover { background:var(--orange-dark); box-shadow:0 8px 24px rgba(252,128,25,0.4); }
+
+/* ===== TOAST ===== */
+#toast-container { position:fixed; bottom:28px; left:50%; transform:translateX(-50%); z-index:5000; display:flex; flex-direction:column; gap:8px; align-items:center; }
+.toast {
+  background:var(--dark2); color:#fff; font-size:14px; font-weight:600;
+  padding:12px 22px; border-radius:100px; white-space:nowrap;
+  box-shadow:0 8px 24px rgba(0,0,0,0.25);
+  animation:toastIn 0.3s ease, toastOut 0.3s ease 2.2s forwards;
+}
+@keyframes toastIn { from{opacity:0;transform:translateY(14px)} to{opacity:1;transform:translateY(0)} }
+@keyframes toastOut { to{opacity:0;transform:translateY(14px)} }
+
+/* ===== LOCATION MODAL ===== */
+.loc-modal-bg {
+  position:fixed; inset:0; background:rgba(0,0,0,0.55);
+  z-index:3000; display:none; align-items:flex-start; justify-content:center; padding-top:80px;
+}
+.loc-modal-bg.open { display:flex; }
+.loc-modal {
+  background:#fff; border-radius:20px; padding:28px;
+  width:min(480px,95vw); max-height:80vh; overflow-y:auto;
+  animation:fadeSlideUp 0.3s ease;
+}
+.loc-modal h3 { font-size:20px; font-weight:900; margin-bottom:6px; }
+.loc-modal p { font-size:13px; color:var(--gray); margin-bottom:20px; }
+.loc-detect-btn {
+  width:100%; padding:13px; border:2px dashed var(--orange);
+  border-radius:12px; background:var(--orange-light);
+  color:var(--orange); font-weight:700; font-size:14px;
+  margin-bottom:16px; transition:var(--transition); display:flex; align-items:center; justify-content:center; gap:8px;
+}
+.loc-detect-btn:hover { background:#ffe5ce; }
+.loc-search { width:100%; padding:12px 16px; border:1.5px solid var(--border); border-radius:10px; font-size:14px; font-family:'DM Sans',sans-serif; outline:none; margin-bottom:14px; }
+.loc-search:focus { border-color:var(--orange); }
+.loc-list-item {
+  display:flex; align-items:center; gap:12px; padding:12px;
+  border-radius:10px; cursor:pointer; transition:background 0.15s;
+}
+.loc-list-item:hover { background:var(--gray-light); }
+.loc-list-icon { color:var(--orange); font-size:18px; }
+.loc-list-name { font-weight:700; font-size:14px; }
+.loc-list-full { font-size:12px; color:var(--gray); }
+
+/* ===== WHY SECTION ===== */
+.why-section { padding:60px 0; background:var(--dark2); }
+.why-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(200px,1fr)); gap:28px; margin-top:36px; }
+.why-card {
+  text-align:center; padding:28px 20px;
+  background:rgba(255,255,255,0.05); border-radius:var(--radius);
+  border:1px solid rgba(255,255,255,0.08); transition:var(--transition);
+}
+.why-card:hover { background:rgba(255,255,255,0.1); transform:translateY(-4px); }
+.why-icon { font-size:44px; margin-bottom:14px; }
+.why-title { font-size:16px; font-weight:800; color:#fff; margin-bottom:8px; }
+.why-desc { font-size:13px; color:rgba(255,255,255,0.55); line-height:1.6; }
+
+/* ===== FOOTER ===== */
+footer { background:#111; color:#fff; padding:50px 24px 24px; }
+.footer-inner { max-width:1200px; margin:0 auto; }
+.footer-grid { display:grid; grid-template-columns:2fr 1fr 1fr 1fr; gap:40px; margin-bottom:40px; }
+.footer-brand-name { font-family:'Nunito',sans-serif; font-size:24px; font-weight:900; margin-bottom:12px; }
+.footer-brand-name span { color:var(--orange); }
+.footer-brand-desc { font-size:13px; color:rgba(255,255,255,0.45); line-height:1.7; margin-bottom:16px; }
+.footer-social { display:flex; gap:10px; }
+.social-btn {
+  width:36px; height:36px; border-radius:8px;
+  background:rgba(255,255,255,0.08); display:flex; align-items:center; justify-content:center;
+  font-size:16px; transition:var(--transition);
+}
+.social-btn:hover { background:var(--orange); }
+.footer-col h5 { font-size:13px; font-weight:800; letter-spacing:0.8px; text-transform:uppercase; color:rgba(255,255,255,0.55); margin-bottom:16px; }
+.footer-col a { display:block; font-size:13px; color:rgba(255,255,255,0.45); margin-bottom:10px; transition:color 0.2s; }
+.footer-col a:hover { color:#fff; }
+.footer-bottom { border-top:1px solid rgba(255,255,255,0.08); padding-top:20px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+.footer-copy { font-size:12px; color:rgba(255,255,255,0.3); }
+.footer-credit { font-size:12px; color:rgba(255,255,255,0.3); font-style:italic; }
+
+/* ===== ANIMATIONS ===== */
+@keyframes fadeSlideUp { from{opacity:0;transform:translateY(18px)} to{opacity:1;transform:translateY(0)} }
+@keyframes fadeIn { from{opacity:0} to{opacity:1} }
+.fade-in { animation:fadeSlideUp 0.5s ease both; }
+
+/* ===== NO RESULTS ===== */
+.no-results { text-align:center; padding:50px 20px; color:var(--gray); grid-column:1/-1; }
+.no-results-icon { font-size:52px; margin-bottom:12px; }
+.no-results h3 { font-size:18px; font-weight:700; margin-bottom:6px; color:var(--dark); }
+
+/* ===== RESPONSIVE ===== */
+@media(max-width:900px){
+  .hero-inner { grid-template-columns:1fr; }
+  .hero-visual { display:none; }
+  .footer-grid { grid-template-columns:1fr 1fr; }
+  .nav-location .loc-text .loc-area { max-width:100px; }
+}
+@media(max-width:600px){
+  .nav-inner { gap:8px; padding:0 12px; }
+  .nav-location { max-width:130px; }
+  .veg-toggle-wrap .veg-toggle-label { display:none; }
+  .hero { padding:40px 16px 60px; }
+  .footer-grid { grid-template-columns:1fr; gap:24px; }
+  .hero-stats { gap:16px; }
+  .hero-stat strong { font-size:18px; }
+  .container { padding:0 16px; }
+}
+</style>
+</head>
+
+<body>
+
+<header id="navbar">
+  <div class="nav-inner">
+    <div class="nav-logo">Quick<span>Bites</span></div>
+
+    <div class="nav-location" id="locBtn" onclick="openLocModal()">
+      <span class="loc-icon">📍</span>
+      <div class="loc-text">
+        <div class="loc-label">Delivering to</div>
+        <div class="loc-area" id="locAreaDisplay">Ludhiana</div>
+      </div>
+      <span class="loc-caret">▾</span>
+    </div>
+
+    <div class="nav-search">
+      <span class="search-icon">🔍</span>
+      <input type="text" id="searchInput" placeholder="Search dishes, restaurants…" oninput="handleSearch()">
+    </div>
+
+    <div class="veg-toggle-wrap" id="vegToggle" onclick="toggleVegMode()">
+      <div class="toggle-pill"></div>
+      <span class="veg-toggle-label">Veg Only</span>
+    </div>
+
+    <button class="cart-btn" onclick="openCart()">
+      🛒 Cart
+      <span class="cart-badge" id="cartBadge">0</span>
+    </button>
+  </div>
+</header>
+
+<section class="hero">
+  <div class="hero-inner">
+    <div class="hero-content">
+      <div class="hero-badge">🔥 #1 Food Delivery Platform</div>
+      <h1 class="hero-title">
+        Order <em>Delicious</em><br>Food, Delivered<br>in Minutes
+      </h1>
+      <p class="hero-sub">From 50+ verified restaurants • Fresh & hot at your doorstep</p>
+      <div class="hero-actions">
+        <a href="#restaurants" class="btn-primary">🍔 Order Now</a>
+        <a href="#offers" class="btn-ghost">View Offers</a>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat"><strong>50+</strong><span>Restaurants</span></div>
+        <div class="hero-stat"><strong>20 min</strong><span>Avg Delivery</span></div>
+        <div class="hero-stat"><strong>4.8★</strong><span>Avg Rating</span></div>
+        <div class="hero-stat"><strong>10K+</strong><span>Happy Users</span></div>
+      </div>
+    </div>
+    <div class="hero-visual">
+      <div class="hero-img-card">
+        <img src="https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&q=80" alt="Burger">
+        <div class="hero-img-label">🍔 Burgers</div>
+      </div>
+      <div class="hero-img-card">
+        <img src="https://images.unsplash.com/photo-1513104890138-7c749659a591?w=400&q=80" alt="Pizza">
+        <div class="hero-img-label">🍕 Pizza</div>
+      </div>
+      <div class="hero-img-card">
+        <img src="https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400&q=80" alt="Indian">
+        <div class="hero-img-label">🍱 Indian</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="offer-strip">
+  <div class="offer-scroll" id="offerScroll"></div>
+</div>
+
+<section class="categories-section">
+  <div class="container">
+    <div class="section-label">🍽️ Browse by Type</div>
+    <h2 class="section-title">What are you craving?</h2>
+    <p class="section-sub">Tap a category to explore matching restaurants and dishes</p>
+    <div class="categories-grid" id="categoriesGrid"></div>
+  </div>
+</section>
+
+<section class="restaurants-section" id="restaurants">
+  <div class="container">
+    <div class="section-header">
+      <div>
+        <div class="section-label">📍 Near You</div>
+        <h2 class="section-title" id="restaurantsSectionTitle">Top Restaurants</h2>
+        <p class="section-sub" style="margin-bottom:0">Trusted & verified partners delivering near you</p>
+      </div>
+      <a href="#" class="see-all" onclick="clearFilters()">See All →</a>
+    </div>
+    <div class="filter-row" id="filterRow"></div>
+    <div class="restaurant-grid" id="restaurantGrid"></div>
+  </div>
+</section>
+
+<section class="trending-section">
+  <div class="container">
+    <div class="section-label">🔥 Trending Now</div>
+    <h2 class="section-title">Most Ordered Dishes</h2>
+    <p class="section-sub">Everyone's talking about these right now</p>
+    <div class="dishes-carousel" id="dishesCarousel"></div>
+  </div>
+</section>
+
+<section class="offers-section" id="offers">
+  <div class="container">
+    <div class="section-label">🏷️ Deals & Savings</div>
+    <h2 class="section-title">Today's Best Offers</h2>
+    <p class="section-sub">Limited time deals — grab them before they're gone!</p>
+    <div class="offers-grid" id="offersGrid"></div>
+  </div>
+</section>
+
+<section class="menu-section">
+  <div class="container">
+    <div class="section-label">⭐ Editor's Picks</div>
+    <h2 class="section-title">Popular Dishes to Try</h2>
+    <p class="section-sub">Curated fan favourites from across all our restaurant partners</p>
+    <div class="menu-grid" id="menuGrid"></div>
+  </div>
+</section>
+
+<section class="why-section">
+  <div class="container">
+    <div style="text-align:center">
+      <div class="section-label" style="color:rgba(255,255,255,0.5); justify-content:center">✨ Why Choose Us</div>
+      <h2 class="section-title" style="color:#fff">The QuickBites Promise</h2>
+    </div>
+    <div class="why-grid" id="whyGrid"></div>
+  </div>
+</section>
+
+<footer>
+  <div class="footer-inner">
+    <div class="footer-grid">
+      <div>
+        <div class="footer-brand-name">Quick<span>Bites</span></div>
+        <p class="footer-brand-desc">Connecting you with verified, high-quality restaurants for fresh meals delivered fast. Your hunger ends here.</p>
+        <div class="footer-social">
+          <div class="social-btn">📘</div>
+          <div class="social-btn">📸</div>
+          <div class="social-btn">🐦</div>
+          <div class="social-btn">▶️</div>
+        </div>
+      </div>
+      <div class="footer-col">
+        <h5>Company</h5>
+        <a href="#">About Us</a>
+        <a href="#">Careers</a>
+        <a href="#">Blog</a>
+        <a href="#">Press</a>
+        <a href="#">Investor Relations</a>
+      </div>
+      <div class="footer-col">
+        <h5>For You</h5>
+        <a href="#">Privacy Policy</a>
+        <a href="#">Terms of Service</a>
+        <a href="#">Security</a>
+        <a href="#">Sitemap</a>
+      </div>
+      <div class="footer-col">
+        <h5>Support</h5>
+        <a href="mailto:support@quickbites.com">Help Center</a>
+        <a href="#">Partner with Us</a>
+        <a href="#">Ride with Us</a>
+        <a href="contact.html">Contact Us</a>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <div class="footer-copy">© 2025 QuickBites Food Platform. All Rights Reserved.</div>
+      <div class="footer-credit">Built by: Tanush Saggi · Simardeep Kaushal · Jaskaran Singh (Group 2G5)</div>
+    </div>
+  </div>
+</footer>
+
+<div class="cart-overlay" id="cartOverlay" onclick="closeCart()"></div>
+<div class="cart-panel" id="cartPanel">
+  <div class="cart-header">
+    <h2>Your Cart 🛒</h2>
+    <button class="cart-close" onclick="closeCart()">✕</button>
+  </div>
+  <div class="cart-body" id="cartBody"></div>
+  <div class="cart-footer" id="cartFooter" style="display:none">
+    <div class="cart-total-row"><span>Subtotal</span><span id="cartSubtotal">₹0</span></div>
+    <div class="cart-total-row"><span>Delivery</span><span>₹40</span></div>
+    <div class="cart-total-row"><span>Taxes</span><span id="cartTax">₹0</span></div>
+    <div class="cart-total-row grand"><span>Total</span><span id="cartGrand">₹0</span></div>
+    <button class="checkout-btn" onclick="proceedCheckout()">Proceed to Checkout →</button>
+  </div>
+</div>
+
+<div class="loc-modal-bg" id="locModalBg" onclick="closeLocModal(event)">
+  <div class="loc-modal">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+      <h3>Set Delivery Location</h3>
+      <button onclick="closeLocModal()" style="background:none;font-size:20px;color:var(--gray)">✕</button>
+    </div>
+    <p>We'll show restaurants and delivery times near you</p>
+    <button class="loc-detect-btn" onclick="detectLocation()">📡 Use My Current Location (GPS)</button>
+    <input class="loc-search" id="locSearchInput" type="text" placeholder="Search area, street, landmark…" oninput="filterLocations()">
+    <div id="locList"></div>
+  </div>
+</div>
+
+<div id="toast-container"></div>
+
+<script>
+// ─── DATA ────────────────────────────────────────────────────────────────────
+
+const LOCATIONS = [
+  {area:'Model Town',full:'Model Town, Ludhiana, Punjab 141002'},
+  {area:'Sarabha Nagar',full:'Sarabha Nagar, Ludhiana, Punjab 141001'},
+  {area:'BRS Nagar',full:'BRS Nagar, Ludhiana, Punjab 141012'},
+  {area:'Civil Lines',full:'Civil Lines, Ludhiana, Punjab 141001'},
+  {area:'Dugri Phase 1',full:'Dugri Phase 1, Ludhiana, Punjab 141013'},
+  {area:'Pakhowal Road',full:'Pakhowal Road, Ludhiana, Punjab 141001'},
+  {area:'Chandigarh',full:'Sector 17, Chandigarh, UT 160017'},
+  {area:'Patiala',full:'Patiala City, Punjab 147001'},
+  {area:'Amritsar',full:'Amritsar, Punjab 143001'},
+  {area:'Mohali',full:'Phase 7, Mohali, Punjab 160062'},
+];
+
+const CATEGORIES = [
+  {icon:'🍕',name:'Pizza'},{icon:'🍔',name:'Burgers'},{icon:'🍗',name:'Chicken'},
+  {icon:'🌮',name:'Wraps'},{icon:'🥗',name:'Healthy'},{icon:'🍜',name:'Indian'},
+  {icon:'🥡',name:'Chinese'},{icon:'🥞',name:'Breakfast'},{icon:'🍟',name:'Snacks'},
+  {icon:'🍦',name:'Desserts'},{icon:'🧃',name:'Beverages'},{icon:'🥙',name:'Sandwiches'}
+];
+
+const RESTAURANTS = [
+  {
+    id:1, name:"McDonald's", cuisine:'Burgers • Fast Food • Wraps',
+    category:'Burgers', rating:4.4, deliveryTime:'20-25', minOrder:99, distance:'1.2 km',
+    image:'https://images.unsplash.com/photo-1550547660-d9450f859349?w=600&q=80',
+    offer:'50% OFF up to ₹100', isVeg:false, tags:['Bestseller','Budget Friendly'],
+    priceRange:'₹99 – ₹399'
+  },
+  {
+    id:2, name:'KFC', cuisine:'Fried Chicken • Burgers • Rolls',
+    category:'Chicken', rating:4.3, deliveryTime:'25-30', minOrder:149, distance:'1.8 km',
+    image:'https://images.unsplash.com/photo-1562967914-608f82629710?w=600&q=80',
+    offer:'Free Delivery', isVeg:false, tags:['Trending'],
+    priceRange:'₹149 – ₹599'
+  },
+  {
+    id:3, name:"Domino's Pizza", cuisine:'Pizzas • Pasta • Sides',
+    category:'Pizza', rating:4.5, deliveryTime:'25-35', minOrder:199, distance:'2.1 km',
+    image:'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&q=80',
+    offer:'Buy 1 Get 1 Free', isVeg:false, tags:['Bestseller'],
+    priceRange:'₹199 – ₹699'
+  },
+  {
+    id:4, name:'Burger King', cuisine:'Burgers • Beverages • Desserts',
+    category:'Burgers', rating:4.2, deliveryTime:'20-30', minOrder:99, distance:'0.9 km',
+    image:'https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=600&q=80',
+    offer:'40% OFF up to ₹80', isVeg:false, tags:['Nearest'],
+    priceRange:'₹99 – ₹399'
+  },
+  {
+    id:5, name:'Subway', cuisine:'Sandwiches • Salads • Wraps',
+    category:'Sandwiches', rating:4.3, deliveryTime:'20-25', minOrder:149, distance:'1.5 km',
+    image:'https://images.unsplash.com/photo-1509722747041-616f39b57569?w=600&q=80',
+    offer:'20% OFF first order', isVeg:false, tags:['Healthy'],
+    priceRange:'₹149 – ₹399'
+  },
+  {
+    id:6, name:"Haldiram's", cuisine:'Indian • Snacks • Sweets • Thali',
+    category:'Indian', rating:4.4, deliveryTime:'30-40', minOrder:99, distance:'2.5 km',
+    image:'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=600&q=80',
+    offer:'Free Rasgulla on ₹300+', isVeg:true, tags:['Pure Veg','Bestseller'],
+    priceRange:'₹39 – ₹299'
+  },
+  {
+    id:7, name:'Punjabi Tadka', cuisine:'North Indian • Dal • Naan • Biryani',
+    category:'Indian', rating:4.6, deliveryTime:'35-45', minOrder:149, distance:'3.0 km',
+    image:'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=600&q=80',
+    offer:'15% OFF', isVeg:true, tags:['Highly Rated','Pure Veg'],
+    priceRange:'₹99 – ₹399'
+  },
+  {
+    id:8, name:'Pizza Hut', cuisine:'Pizzas • Garlic Bread • Wings',
+    category:'Pizza', rating:4.1, deliveryTime:'30-40', minOrder:199, distance:'2.8 km',
+    image:'https://images.unsplash.com/photo-1604382355076-af4b0eb60143?w=600&q=80',
+    offer:'30% OFF on Medium Pizza', isVeg:false, tags:[],
+    priceRange:'₹199 – ₹699'
+  },
+  {
+    id:9, name:'Wow! Momo', cuisine:'Momos • Chinese • Noodles',
+    category:'Chinese', rating:4.2, deliveryTime:'20-30', minOrder:99, distance:'1.3 km',
+    image:'https://images.unsplash.com/photo-1563245372-f21724e3856d?w=600&q=80',
+    offer:'Free Chutney', isVeg:false, tags:['Trending'],
+    priceRange:'₹99 – ₹349'
+  },
+  {
+    id:10, name:'Biryani Blues', cuisine:'Biryani • Kebabs • Curries',
+    category:'Indian', rating:4.5, deliveryTime:'30-40', minOrder:199, distance:'2.3 km',
+    image:'https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=600&q=80',
+    offer:'Free Raita on ₹399+', isVeg:false, tags:['Bestseller'],
+    priceRange:'₹199 – ₹599'
+  },
+  {
+    id:11, name:'The Chocolate Room', cuisine:'Desserts • Cakes • Shakes',
+    category:'Desserts', rating:4.3, deliveryTime:'25-35', minOrder:149, distance:'2.0 km',
+    image:'https://images.unsplash.com/photo-1563805042-7684c019e1cb?w=600&q=80',
+    offer:'10% OFF on Combos', isVeg:true, tags:['Pure Veg'],
+    priceRange:'₹149 – ₹499'
+  },
+  {
+    id:12, name:"McDonald's Breakfast", cuisine:'Breakfast • Coffee • Pastries',
+    category:'Breakfast', rating:4.2, deliveryTime:'15-25', minOrder:79, distance:'1.2 km',
+    image:'https://images.unsplash.com/photo-1550547660-d9450f859349?w=600&q=80',
+    offer:'Morning Deal – ₹99 Combo', isVeg:false, tags:['Early Bird'],
+    priceRange:'₹79 – ₹299'
+  },
+];
+
+const TRENDING_DISHES = [
+  {id:'d1',name:'Veg Whopper',restaurant:"Burger King",price:'₹179',image:'https://images.unsplash.com/photo-1571091718767-18b5b1457add?w=400&q=80',rating:4.5,isVeg:true,time:'20 min'},
+  {id:'d2',name:'Zinger Burger',restaurant:'KFC',price:'₹199',image:'https://images.unsplash.com/photo-1561758033-d89a9ad46330?w=400&q=80',rating:4.3,isVeg:false,time:'25 min'},
+  {id:'d3',name:'Margherita Pizza',restaurant:"Domino's",price:'₹199',image:'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=400&q=80',rating:4.6,isVeg:true,time:'30 min'},
+  {id:'d4',name:'McAloo Tikki',restaurant:"McDonald's",price:'₹89',image:'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=400&q=80',rating:4.2,isVeg:true,time:'20 min'},
+  {id:'d5',name:'Chicken Tikka Sub',restaurant:'Subway',price:'₹239',image:'https://images.unsplash.com/photo-1553979459-d2229ba7433b?w=400&q=80',rating:4.3,isVeg:false,time:'20 min'},
+  {id:'d6',name:'Raj Kachori',restaurant:"Haldiram's",price:'₹129',image:'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=400&q=80',rating:4.5,isVeg:true,time:'30 min'},
+  {id:'d7',name:'Chicken Bucket (6pc)',restaurant:'KFC',price:'₹499',image:'https://images.unsplash.com/photo-1562967914-608f82629710?w=400&q=80',rating:4.4,isVeg:false,time:'25 min'},
+  {id:'d8',name:'Dal Makhani',restaurant:'Punjabi Tadka',price:'₹199',image:'https://images.unsplash.com/photo-1585937421612-70a008356fbe?w=400&q=80',rating:4.7,isVeg:true,time:'35 min'},
+];
+
+const FOOD_CARDS = [
+  {id:'f1',name:'Farmhouse Pizza',restaurant:"Domino's",price:299,image:'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=500&q=80',rating:4.5,isVeg:true,time:'30 min'},
+  {id:'f2',name:'Maharaja Mac',restaurant:"McDonald's",price:239,image:'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=500&q=80',rating:4.3,isVeg:false,time:'20 min'},
+  {id:'f3',name:'Chicken Dominator',restaurant:"Domino's",price:399,image:'https://images.unsplash.com/photo-1604382355076-af4b0eb60143?w=500&q=80',rating:4.4,isVeg:false,time:'30 min'},
+  {id:'f4',name:'Veg Thali',restaurant:"Haldiram's",price:199,image:'https://images.unsplash.com/photo-1601050690597-df0568f70950?w=500&q=80',rating:4.6,isVeg:true,time:'35 min'},
+  {id:'f5',name:'Chole Bhature',restaurant:"Haldiram's",price:159,image:'https://images.unsplash.com/photo-1567188040759-fb8a883dc6d8?w=500&q=80',rating:4.5,isVeg:true,time:'30 min'},
+  {id:'f6',name:'Paneer Tikka Sub',restaurant:'Subway',price:199,image:'https://images.unsplash.com/photo-1509722747041-616f39b57569?w=500&q=80',rating:4.3,isVeg:true,time:'20 min'},
+  {id:'f7',name:'Hot & Crispy Chicken',restaurant:'KFC',price:249,image:'https://images.unsplash.com/photo-1562967914-608f82629710?w=500&q=80',rating:4.4,isVeg:false,time:'25 min'},
+  {id:'f8',name:'Biryani (Veg)',restaurant:'Biryani Blues',price:249,image:'https://images.unsplash.com/photo-1589302168068-964664d93dc0?w=500&q=80',rating:4.6,isVeg:true,time:'35 min'},
+];
+
+const OFFERS_DATA = [
+  {headline:'50% OFF',sub:'On your first order',code:'FIRST50',bg:'linear-gradient(135deg,#fc5c7d,#6a3093)',img:'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=600&q=80'},
+  {headline:'Free Delivery',sub:'On orders above ₹199',code:'FREEDEL',bg:'linear-gradient(135deg,#11998e,#38ef7d)',img:'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=600&q=80'},
+  {headline:'Buy 1 Get 1',sub:'On selected pizzas only',code:'BOGO1',bg:'linear-gradient(135deg,#FC8019,#f7971e)',img:'https://images.unsplash.com/photo-1574071318508-1cdbab80d002?w=600&q=80'},
+];
+
+const WHY_DATA = [
+  {icon:'⚡',title:'Lightning Fast',desc:'Average delivery time under 25 minutes. Your food arrives hot and fresh.'},
+  {icon:'🏆',title:'Top Rated',desc:'Only verified, highly rated restaurants make it to our platform.'},
+  {icon:'🔒',title:'Safe & Secure',desc:'Contactless delivery, sealed packaging and hygiene-checked partners.'},
+  {icon:'💰',title:'Best Prices',desc:'Daily deals, cashback offers and no hidden charges. Ever.'},
+];
+
+const OFFER_STRIP_ITEMS = [
+  '🏷️ Use FIRST50 – 50% off your first order',
+  '🚀 Free delivery on orders above ₹199',
+  '🎁 Buy 1 Get 1 on all Domino\'s Pizzas',
+  '⭐ Rate your order & earn QuickCoins',
+  '🌿 Veg mode – discover 100% vegetarian options',
+  '🎉 New restaurant: Biryani Blues is now live!',
+];
+
+// ─── STATE ───────────────────────────────────────────────────────────────────
+let cart = JSON.parse(localStorage.getItem('qb_cart') || '[]');
+let vegMode = false;
+let activeCategory = null;
+let activeFilter = null;
+let currentLocation = {area:'Ludhiana', full:'Ludhiana, Punjab, India'};
+
+// ─── INIT ─────────────────────────────────────────────────────────────────────
+document.addEventListener('DOMContentLoaded', () => {
+  renderOfferStrip();
+  renderCategories();
+  renderRestaurants();
+  renderDishes();
+  renderOffers();
+  renderFoodCards();
+  renderWhySection();
+  renderCart();
+  updateCartBadge();
+  renderLocList('');
+});
+
+// ─── OFFER STRIP ─────────────────────────────────────────────────────────────
+function renderOfferStrip() {
+  const doubled = [...OFFER_STRIP_ITEMS, ...OFFER_STRIP_ITEMS];
+  document.getElementById('offerScroll').innerHTML = doubled.map(o =>
+    `<span class="offer-item"><span>•</span>${o}</span>`
+  ).join('');
+}
+
+// ─── CATEGORIES ──────────────────────────────────────────────────────────────
+function renderCategories() {
+  document.getElementById('categoriesGrid').innerHTML = CATEGORIES.map(c => `
+    <div class="cat-card ${activeCategory === c.name ? 'active' : ''}" onclick="filterByCategory('${c.name}')">
+      <span class="cat-icon">${c.icon}</span>
+      <span class="cat-name">${c.name}</span>
+    </div>
+  `).join('');
+}
+
+function filterByCategory(name) {
+  if (activeCategory === name) { activeCategory = null; }
+  else { activeCategory = name; }
+  renderCategories();
+  renderRestaurants();
+  document.getElementById('restaurants').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+// ─── RESTAURANTS ─────────────────────────────────────────────────────────────
+const FILTERS = ['All','Top Rated','Fast Delivery','Budget Friendly','Pure Veg'];
+
+function renderFilterRow() {
+  document.getElementById('filterRow').innerHTML = FILTERS.map(f => `
+    <button class="filter-chip ${activeFilter === f || (f==='All' && !activeFilter) ? 'active' : ''}" onclick="setFilter('${f}')">${f}</button>
+  `).join('');
+}
+
+function setFilter(f) {
+  activeFilter = (f === 'All') ? null : f;
+  renderRestaurants();
+}
+
+function clearFilters() {
+  activeCategory = null; activeFilter = null;
+  renderCategories();
+  renderRestaurants();
+}
+
+function renderRestaurants() {
+  renderFilterRow();
+  const searchVal = document.getElementById('searchInput').value.toLowerCase();
+
+  let list = [...RESTAURANTS];
+
+  if (vegMode) list = list.filter(r => r.isVeg);
+  if (activeCategory) list = list.filter(r => r.category === activeCategory);
+  if (searchVal) list = list.filter(r => r.name.toLowerCase().includes(searchVal) || r.cuisine.toLowerCase().includes(searchVal));
+
+  if (activeFilter === 'Top Rated') list.sort((a,b) => b.rating - a.rating);
+  else if (activeFilter === 'Fast Delivery') list.sort((a,b) => parseInt(a.deliveryTime) - parseInt(b.deliveryTime));
+  else if (activeFilter === 'Budget Friendly') list.sort((a,b) => a.minOrder - b.minOrder);
+  else if (activeFilter === 'Pure Veg') list = list.filter(r => r.isVeg);
+
+  const title = activeCategory ? `${activeCategory} Restaurants` : `Top Restaurants`;
+  document.getElementById('restaurantsSectionTitle').textContent = title;
+
+  const grid = document.getElementById('restaurantGrid');
+  if (list.length === 0) {
+    grid.innerHTML = `<div class="no-results" style="grid-column:1/-1">
+      <div class="no-results-icon">😕</div>
+      <h3>No restaurants found</h3>
+      <p>${vegMode ? 'No veg restaurants match your search.' : 'Try a different search or category.'}</p>
+    </div>`;
+    return;
+  }
+
+  grid.innerHTML = list.map(r => `
+    <div class="r-card" onclick="window.location.href='menu.html?id=${r.id}'" style="cursor:pointer">
+      <div class="r-card-img">
+        <img src="${r.image}" alt="${r.name}" loading="lazy">
+        ${r.isVeg ? '<div class="pure-veg-badge">🌿 PURE VEG</div>' : ''}
+        <div class="r-card-rating ${r.rating >= 4.4 ? 'high' : ''}">★ ${r.rating}</div>
+        ${r.offer ? `<div class="r-card-offer">🏷️ ${r.offer}</div>` : ''}
+      </div>
+      <div class="r-card-body">
+        <div class="r-card-title">${r.name}</div>
+        <div class="r-card-cuisine">${r.cuisine}</div>
+        <div class="r-card-meta">
+          <span>🕐 ${r.deliveryTime} min</span>
+          <span>📍 ${r.distance}</span>
+          <span>💰 Min ₹${r.minOrder}</span>
+        </div>
+        <div class="r-card-tags">
+          ${r.tags.map(t => `<span class="r-tag ${t.includes('Veg')||t.includes('veg')?'veg':'offer'}">${t}</span>`).join('')}
+          <span class="r-tag">${r.priceRange}</span>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ─── TRENDING DISHES ──────────────────────────────────────────────────────────
+function renderDishes() {
+  document.getElementById('dishesCarousel').innerHTML = TRENDING_DISHES.map(d => `
+    <div class="dish-card ${d.isVeg ? '' : 'nonveg-item'} ${vegMode && !d.isVeg ? 'veg-mode' : ''}">
+      <div class="dish-img">
+        <img src="${d.image}" alt="${d.name}" loading="lazy">
+      </div>
+      <div class="dish-body">
+        <div class="dish-name">
+          <span class="veg-dot ${d.isVeg ? 'veg' : 'nonveg'}"></span>
+          ${d.name}
+        </div>
+        <div class="dish-rest">${d.restaurant} • ⭐ ${d.rating}</div>
+        <div class="dish-bottom">
+          <span class="dish-price">${d.price}</span>
+          <button class="add-dish-btn" onclick="addToCart('${d.id}')">ADD +</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+}
+
+// ─── OFFERS ──────────────────────────────────────────────────────────────────
+function renderOffers() {
+  document.getElementById('offersGrid').innerHTML = OFFERS_DATA.map(o => `
+    <div class="offer-card" onclick="copyCode('${o.code}')">
+      <img src="${o.img}" alt="${o.headline}" loading="lazy">
+      <div class="offer-card-overlay" style="background:${o.bg}99">
+        <div class="offer-headline">${o.headline}</div>
+        <div class="offer-sub">${o.sub}</div>
+        <span class="offer-code">${o.code}</span>
+      </div>
+    </div>
+  `).join('');
+}
+
+function copyCode(code) {
+  navigator.clipboard.writeText(code).catch(()=>{});
+  showToast(`✅ Copied code: ${code}`);
+}
+
+// ─── FOOD CARDS ───────────────────────────────────────────────────────────────
+function renderFoodCards() {
+  const searchVal = document.getElementById('searchInput').value.toLowerCase();
+  let list = [...FOOD_CARDS];
+  if (vegMode) list = list.filter(f => f.isVeg);
+  if (searchVal) list = list.filter(f => f.name.toLowerCase().includes(searchVal) || f.restaurant.toLowerCase().includes(searchVal));
+
+  if (list.length === 0) {
+    document.getElementById('menuGrid').innerHTML = `<div class="no-results">
+      <div class="no-results-icon">🌿</div>
+      <h3>No veg dishes found</h3>
+      <p>Turn off Veg Mode to see all dishes</p>
+    </div>`;
+    return;
+  }
+
+  document.getElementById('menuGrid').innerHTML = list.map(f => {
+    const cartItem = cart.find(c => c.id === f.id);
+    const qty = cartItem ? cartItem.qty : 0;
+    return `
+    <div class="food-card" id="fc_${f.id}">
+      <div class="food-card-img">
+        <img src="${f.image}" alt="${f.name}" loading="lazy">
+        <div class="food-card-rating-badge">★ ${f.rating}</div>
+      </div>
+      <div class="food-card-body">
+        <div class="food-card-top">
+          <span class="food-card-name">${f.name}</span>
+          <span class="veg-dot ${f.isVeg ? 'veg' : 'nonveg'}"></span>
+        </div>
+        <div class="food-card-rest">${f.restaurant}</div>
+        <div class="food-card-meta">
+          <span>🕐 ${f.time}</span>
+          <span>🛵 Free delivery</span>
+        </div>
+        <div class="food-card-bottom">
+          <span class="food-price">₹${f.price}</span>
+          ${qty > 0
+            ? `<div class="qty-ctrl">
+                <button class="qty-btn" onclick="changeQty('${f.id}','dec')">−</button>
+                <div class="qty-num">${qty}</div>
+                <button class="qty-btn" onclick="changeQty('${f.id}','inc')">+</button>
+               </div>`
+            : `<button class="add-btn-card" onclick="addToCart('${f.id}')">ADD +</button>`
+          }
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function changeQty(id, dir) {
+  const item = cart.find(c => c.id === id);
+  if (!item) return;
+  if (dir === 'inc') item.qty++;
+  else { item.qty--; if (item.qty <= 0) { cart = cart.filter(c => c.id !== id); } }
+  saveCart();
+  renderFoodCards();
+  renderCart();
+}
+
+// ─── WHY SECTION ─────────────────────────────────────────────────────────────
+function renderWhySection() {
+  document.getElementById('whyGrid').innerHTML = WHY_DATA.map(w => `
+    <div class="why-card">
+      <div class="why-icon">${w.icon}</div>
+      <div class="why-title">${w.title}</div>
+      <div class="why-desc">${w.desc}</div>
+    </div>
+  `).join('');
+}
+
+// ─── CART ─────────────────────────────────────────────────────────────────────
+function addToCart(id) {
+  // Find the item in either TRENDING_DISHES or FOOD_CARDS
+  let item = TRENDING_DISHES.find(d => d.id === id);
+  
+  if (!item) {
+    const foodItem = FOOD_CARDS.find(f => f.id === id);
+    if (foodItem) {
+      // Normalize price to a string for the cart (e.g., 299 -> '₹299')
+      item = { ...foodItem, price: typeof foodItem.price === 'number' ? `₹${foodItem.price}` : foodItem.price };
+    }
+  }
+
+  if (!item) return;
+
+  const existing = cart.find(c => c.id === item.id);
+  if (existing) { 
+    existing.qty++; 
+  } else { 
+    cart.push({...item, qty:1}); 
+  }
+  
+  saveCart();
+  renderFoodCards();
+  renderCart();
+  updateCartBadge();
+  showToast(`✅ ${item.name} added to cart`);
+}
+
+function saveCart() {
+  localStorage.setItem('qb_cart', JSON.stringify(cart));
+  updateCartBadge();
+}
+
+function updateCartBadge() {
+  const count = cart.reduce((s,i) => s + i.qty, 0);
+  document.getElementById('cartBadge').textContent = count;
+}
+
+function renderCart() {
+  const body = document.getElementById('cartBody');
+  const footer = document.getElementById('cartFooter');
+
+  if (cart.length === 0) {
+    body.innerHTML = `<div class="cart-empty">
+      <div class="cart-empty-icon">🛒</div>
+      <h3 style="color:var(--dark);font-size:18px;font-weight:800">Your cart is empty</h3>
+      <p>Browse restaurants and add items to get started</p>
+    </div>`;
+    footer.style.display = 'none';
+    return;
+  }
+
+  body.innerHTML = cart.map(item => `
+    <div class="cart-item">
+      <div class="cart-item-img">
+        <img src="${item.image || 'https://images.unsplash.com/photo-1568901346375-23c9450c58cd?w=200&q=60'}" alt="${item.name}">
+      </div>
+      <div class="cart-item-info">
+        <div class="cart-item-name">${item.name}</div>
+        <div class="cart-item-rest">${item.restaurant || ''}</div>
+        <div class="cart-item-price">${item.price} × ${item.qty} = ₹${parseInt(item.price.replace(/\D/g,'')) * item.qty}</div>
+      </div>
+      <div class="cart-item-qty">
+        <button class="cart-qty-btn" onclick="cartChangeQty('${item.id}','dec')">−</button>
+        <div class="cart-qty-num">${item.qty}</div>
+        <button class="cart-qty-btn" onclick="cartChangeQty('${item.id}','inc')">+</button>
+      </div>
+    </div>
+  `).join('');
+
+  const subtotal = cart.reduce((s,i) => s + parseInt(i.price.replace(/\D/g,'')) * i.qty, 0);
+  const tax = Math.round(subtotal * 0.05);
+  const grand = subtotal + 40 + tax;
+  document.getElementById('cartSubtotal').textContent = `₹${subtotal}`;
+  document.getElementById('cartTax').textContent = `₹${tax}`;
+  document.getElementById('cartGrand').textContent = `₹${grand}`;
+  footer.style.display = 'block';
+}
+
+function cartChangeQty(id, dir) {
+  const item = cart.find(c => c.id === id);
+  if (!item) return;
+  if (dir === 'inc') item.qty++;
+  else { item.qty--; if (item.qty <= 0) cart = cart.filter(c => c.id !== id); }
+  saveCart();
+  renderCart();
+  renderFoodCards();
+}
+
+function openCart() {
+  document.getElementById('cartOverlay').classList.add('open');
+  document.getElementById('cartPanel').classList.add('open');
+  document.body.style.overflow = 'hidden';
+}
+function closeCart() {
+  document.getElementById('cartOverlay').classList.remove('open');
+  document.getElementById('cartPanel').classList.remove('open');
+  document.body.style.overflow = '';
+}
+
+function proceedCheckout() {
+  if (cart.length === 0) { showToast('Your cart is empty!'); return; }
+  showToast('🎉 Redirecting to checkout...');
+  setTimeout(() => { window.location.href = 'checkout.html'; }, 1200);
+}
+
+// ─── VEG MODE ─────────────────────────────────────────────────────────────────
+function toggleVegMode() {
+  vegMode = !vegMode;
+  const toggle = document.getElementById('vegToggle');
+  toggle.classList.toggle('active', vegMode);
+
+  // Apply to all nonveg-item elements
+  document.querySelectorAll('.nonveg-item').forEach(el => {
+    el.classList.toggle('veg-mode', vegMode);
+  });
+
+  renderRestaurants();
+  renderDishes();
+  renderFoodCards();
+
+  showToast(vegMode ? '🌿 Veg Mode ON – showing veg only' : '🍖 Veg Mode OFF – showing all');
+}
+
+// ─── SEARCH ──────────────────────────────────────────────────────────────────
+function handleSearch() {
+  renderRestaurants();
+  renderFoodCards();
+}
+
+// ─── LOCATION ─────────────────────────────────────────────────────────────────
+function renderLocList(query) {
+  const list = LOCATIONS.filter(l => !query || l.area.toLowerCase().includes(query.toLowerCase()) || l.full.toLowerCase().includes(query.toLowerCase()));
+  document.getElementById('locList').innerHTML = list.map(l => `
+    <div class="loc-list-item" onclick="selectLocation('${l.area}','${l.full}')">
+      <span class="loc-list-icon">📍</span>
+      <div>
+        <div class="loc-list-name">${l.area}</div>
+        <div class="loc-list-full">${l.full}</div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function filterLocations() {
+  renderLocList(document.getElementById('locSearchInput').value);
+}
+
+function openLocModal() {
+  document.getElementById('locModalBg').classList.add('open');
+  document.getElementById('locSearchInput').value = '';
+  renderLocList('');
+}
+function closeLocModal(e) {
+  if (!e || e.target === document.getElementById('locModalBg')) {
+    document.getElementById('locModalBg').classList.remove('open');
+  }
+}
+
+function selectLocation(area, full) {
+  currentLocation = {area, full};
+  document.getElementById('locAreaDisplay').textContent = area;
+  document.getElementById('locModalBg').classList.remove('open');
+  showToast(`📍 Location set to ${area}`);
+}
+
+function detectLocation() {
+  if (!navigator.geolocation) { showToast('Geolocation not supported'); return; }
+  showToast('📡 Detecting your location...');
+  navigator.geolocation.getCurrentPosition(
+    async pos => {
+      try {
+        const res = await fetch(`https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${pos.coords.latitude}&lon=${pos.coords.longitude}`);
+        const data = await res.json();
+        const area = data.address?.suburb || data.address?.neighbourhood || data.address?.city_district || data.address?.city || 'Your Location';
+        const full = data.display_name?.split(',').slice(0,4).join(', ') || 'Detected Location';
+        selectLocation(area, full);
+      } catch {
+        selectLocation('Ludhiana','Ludhiana, Punjab, India');
+      }
+    },
+    () => { showToast('Could not get location. Please select manually.'); }
+  );
+}
+
+// ─── TOAST ───────────────────────────────────────────────────────────────────
+function showToast(msg) {
+  const container = document.getElementById('toast-container');
+  const toast = document.createElement('div');
+  toast.className = 'toast';
+  toast.textContent = msg;
+  container.appendChild(toast);
+  setTimeout(() => toast.remove(), 2700);
+}
+
+// ─── SCROLL ANIMATION ────────────────────────────────────────────────────────
+const observer = new IntersectionObserver(entries => {
+  entries.forEach(e => { if (e.isIntersecting) { e.target.classList.add('fade-in'); observer.unobserve(e.target); } });
+}, {threshold:0.1});
+
+document.querySelectorAll('section').forEach(s => observer.observe(s));
+</script>
+</body>
+</html>
